@@ -11,7 +11,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor.Tests
         [Test]
         public void PackageVersion_Matches_Expected_Constant()
         {
-            Assert.AreEqual("0.1.0", PackageInfo.Version);
+            Assert.AreEqual("0.3.0", PackageInfo.Version);
             Assert.AreEqual("com.sabriboughanmi.unity.mcp.memory-profiler", PackageInfo.PackageId);
             Assert.AreEqual("Unity MCP Memory Profiler", PackageInfo.DisplayName);
         }

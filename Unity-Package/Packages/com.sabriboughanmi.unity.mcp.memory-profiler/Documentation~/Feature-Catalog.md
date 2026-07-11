@@ -23,12 +23,12 @@ The package is designed for **AI-assisted memory investigation** through IvanMur
 | Item | Current value |
 |---|---|
 | Package | `com.sabriboughanmi.unity.mcp.memory-profiler` |
-| Package version | `0.2.0` |
+| Package version | `0.3.0` |
 | Unity version used for development | `6000.3.19f1` |
 | Unity Memory Profiler version | `1.1.12` |
 | Ivan Unity-MCP version | `0.83.0` |
-| Completed implementation stages | 0–9 |
-| Automated tests | 64 passing |
+| Completed implementation stages | 0–13 |
+| Automated tests | 90 passing |
 | Main purpose | Fast AI-driven snapshot inspection and comparison |
 
 ---
@@ -1184,10 +1184,10 @@ To satisfy privacy requirements, raw managed values, string contents, and field 
 
 ---
 
-## 29. Detailed object inspection — 🚧
+## 29. Detailed object inspection — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 This feature will return a detailed view of a selected native, managed, or Unity object.
 
@@ -1214,10 +1214,10 @@ Once the AI finds a suspicious grouped result, it can drill into one object to u
 
 ---
 
-## 30. Incoming reference queries — 🚧
+## 30. Incoming reference queries — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 This feature will list objects that reference the selected object.
 
@@ -1238,10 +1238,10 @@ Incoming references help answer:
 
 ---
 
-## 31. Outgoing reference queries — 🚧
+## 31. Outgoing reference queries — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 This feature will list objects referenced by the selected object.
 
@@ -1264,10 +1264,10 @@ They can help identify:
 
 ---
 
-## 32. Paths to roots — 🚧
+## 32. Paths to roots — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 This feature will find one or more paths from a selected object to a root that keeps it alive.
 
@@ -1298,10 +1298,10 @@ They can explain:
 
 ---
 
-## 33. JSON export — 🚧
+## 33. JSON export — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 The package will export a filtered query, comparison, or focused investigation as JSON.
 
@@ -1322,7 +1322,7 @@ JSON is useful for:
 
 ---
 
-## 34. Markdown report export — 🚧
+## 34. Markdown report export — 💡 Optional / Postponed
 
 <details>
 <summary><strong>What will it be?</strong></summary>
@@ -1356,7 +1356,7 @@ Markdown reports are useful for:
 
 ---
 
-## 35. CSV export — 🚧
+## 35. CSV export — 💡 Optional / Postponed
 
 <details>
 <summary><strong>What will it be?</strong></summary>
@@ -1413,10 +1413,10 @@ It introduces an additional dependency and should be added only if JSON, Markdow
 
 ---
 
-## 37. Snapshot capture — 🚧
+## 37. Snapshot capture — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 The package will use Unity's public Memory Profiler API to capture new snapshots.
 
@@ -1441,10 +1441,10 @@ This creates a complete automated profiling workflow.
 
 ---
 
-## 38. Snapshot capture presets — 🚧
+## 38. Snapshot capture presets — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 Capture presets will provide simple choices for snapshot detail level.
 
@@ -1473,10 +1473,10 @@ For example:
 
 ---
 
-## 39. Reliable capture completion and failure status — 🚧
+## 39. Reliable capture completion and failure status — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
 Snapshot capture will return an operation ID and will not report success until Unity's completion callback confirms the result.
 

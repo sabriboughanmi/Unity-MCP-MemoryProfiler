@@ -59,7 +59,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             var sessions = SnapshotSessionManager.ListSessions();
             return new CapabilitiesDto
             {
-                PackageVersion = "0.2.0",
+                PackageVersion = "0.3.0",
                 MemoryProfilerPackageVersion = "1.1.12",
                 MaxConcurrentSessions = 2,
                 CurrentSessionCount = sessions.Count,
@@ -93,7 +93,12 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
                     "memoryprofiler-get-basic-summary",
                     "memoryprofiler-search",
                     "memoryprofiler-diff",
-                    "memoryprofiler-close-snapshot"
+                    "memoryprofiler-close-snapshot",
+                    "memoryprofiler-object-details",
+                    "memoryprofiler-references",
+                    "memoryprofiler-paths-to-roots",
+                    "memoryprofiler-export",
+                    "memoryprofiler-capture"
                 },
                 ErrorCodes = new List<string>
                 {

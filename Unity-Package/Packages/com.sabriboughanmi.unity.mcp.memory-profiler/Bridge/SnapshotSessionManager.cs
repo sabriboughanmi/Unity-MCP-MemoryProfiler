@@ -58,6 +58,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
                 }
             }
             s_Sessions.Clear();
+            SnapshotCaptureManager.CleanupAll();
         }
 
         /// <summary>Must be called on the main thread.</summary>
@@ -130,6 +131,11 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
         /// <summary>Must be called on the main thread.</summary>
         public static OperationStatusDto AdvanceOpenOperation(string operationId, int maxSteps)
         {
+            if (SnapshotCaptureManager.HasOperation(operationId))
+            {
+                return SnapshotCaptureManager.AdvanceCaptureOperation(operationId, maxSteps);
+            }
+
             if (!s_Operations.TryGetValue(operationId, out var op))
             {
                 return new OperationStatusDto
@@ -201,6 +207,11 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
         /// <summary>May be called from any thread.</summary>
         public static OperationStatusDto GetOpenOperationStatus(string operationId)
         {
+            if (SnapshotCaptureManager.HasOperation(operationId))
+            {
+                return SnapshotCaptureManager.GetCaptureOperationStatus(operationId);
+            }
+
             if (s_Operations.TryGetValue(operationId, out var op))
             {
                 return GetStatusDto(op);
@@ -219,6 +230,12 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
         /// <summary>Must be called on the main thread.</summary>
         public static void CancelOpenOperation(string operationId)
         {
+            if (SnapshotCaptureManager.HasOperation(operationId))
+            {
+                SnapshotCaptureManager.CancelCaptureOperation(operationId);
+                return;
+            }
+
             if (s_Operations.TryGetValue(operationId, out var op))
             {
                 op.State = "Cancelled";

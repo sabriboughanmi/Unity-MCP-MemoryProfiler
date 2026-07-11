@@ -14,15 +14,18 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             Title = "Memory Profiler / Diff",
             ReadOnlyHint = true
         )]
-        [AiSkillDescription("Compare two loaded memory snapshot sessions (before/after) and return deltas for a specific domain.")]
-        [AiSkillBody("## Domains\n\n" +
+        [AiSkillDescription("Compare two loaded memory snapshot sessions or exported JSON profiles (before/after) and return deltas for a specific domain.")]
+        [AiSkillBody("## Input Sources\n\n" +
+            "The `beforeSessionId` and `afterSessionId` parameters can accept either an active snapshot session ID OR an absolute file path to a saved JSON profile.\n\n" +
+            "## Domains\n\n" +
             "- `summary` — category totals with committed/resident deltas\n" +
             "- `native-memory-labels` — changes in native label bucket sizes\n" +
             "- `native-types` — changes in native C++ type allocation count/bytes\n" +
             "- `native-regions` — native region sizes/allocations compared\n" +
             "- `managed-types` — managed type metadata and size changes\n" +
             "- `unity-object-types` — aggregated unity objects compared by type\n" +
-            "- `allocation-sites` — allocation site index comparisons\n\n" +
+            "- `allocation-sites` — allocation site index comparisons\n" +
+            "- `unityObjects` — (Detailed mode only) individual Unity assets compared using 4-pass matching logic\n\n" +
             "## DiffParams\n\n" +
             "- `search`: filter key names\n" +
             "- `exactKey`: exact match filter\n" +
@@ -36,8 +39,8 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             "- `labelName`: optional generic filter focusing on allocations/regions/roots/sites for a specific native memory label name\n" +
             "- `labelIndex`: optional generic filter focusing on allocations/regions/roots/sites for a specific native memory label index\n\n" +
             "## Return DTO fields\n\n" +
-            "Key, BeforeCount, AfterCount, CountDelta, BeforeBytes, AfterBytes, ByteDelta, BeforeCommittedBytes, AfterCommittedBytes, CommittedDelta, BeforeResidentBytes, AfterResidentBytes, ResidentDelta")]
-        [Description("Compares two snapshots to find leaks, increases, or memory reductions. Returns paginated delta rows.")]
+            "Key, BeforeCount, AfterCount, CountDelta, BeforeBytes, AfterBytes, ByteDelta, BeforeCommittedBytes, AfterCommittedBytes, CommittedDelta, BeforeResidentBytes, AfterResidentBytes, ResidentDelta, MatchMethod, MatchConfidence, PathChanged, BeforePath, AfterPath")]
+        [Description("Compares two snapshots (sessions or profile paths) to find leaks, increases, or reductions. Returns paginated delta rows.")]
         public DiffResultDto Diff(
             string beforeSessionId,
             string afterSessionId,

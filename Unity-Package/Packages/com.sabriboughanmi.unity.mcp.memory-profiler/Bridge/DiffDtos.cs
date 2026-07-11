@@ -51,5 +51,12 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
         public ulong BeforeResidentBytes;
         public ulong AfterResidentBytes;
         public long ResidentDelta;
+
+        // Asset matching fields (Stage 12)
+        public string MatchMethod;
+        public string MatchConfidence;
+        public bool PathChanged;
+        public string BeforePath;
+        public string AfterPath;
     }
 }

@@ -82,7 +82,12 @@ To free native memory when an investigation is done:
 | `memoryprofiler-get-snapshot-metadata` | Get target info and memory overview metadata for a loaded snapshot. |
 | `memoryprofiler-get-basic-summary` | Get the primary memory breakdown summary (committed, resident size, count) by category. |
 | `memoryprofiler-search` | Search memory data within a loaded snapshot by domain with pagination, sorting, and filters. |
-| `memoryprofiler-diff` | Compare two loaded memory snapshot sessions (before/after) and return deltas for a specific domain. |
+| `memoryprofiler-diff` | Compare two loaded memory snapshot sessions or exported JSON profiles (before/after) and return deltas for a specific domain. |
+| `memoryprofiler-object-details` | Get detailed information for a specific memory object (UnityObject, ManagedObject, NativeObject, NativeAllocation, etc.) using its NodeId. |
+| `memoryprofiler-references` | Get incoming or outgoing references (one-hop connections) for a specific memory object. |
+| `memoryprofiler-paths-to-roots` | Find paths from retaining roots (GC handles, static fields, native roots) to a target memory object using bounded traversal. |
+| `memoryprofiler-export` | Export a versioned, compact JSON memory profile from a snapshot session for long-term storage or build comparison. |
+| `memoryprofiler-capture` | Capture a new memory snapshot asynchronously using Unity's public MemoryProfiler API. |
 | `memoryprofiler-close-snapshot` | Close and unload a loaded snapshot session, freeing native memory. |
 
 ---
@@ -140,7 +145,7 @@ Compare between snapshots
 
 | Unity version | EditMode tests | PlayMode | Standalone |
 | --- | ---: | --- | --- |
-| `6000.3.19f1` | 64 passing | Editor-only | Editor-only |
+| `6000.3.19f1` | 90 passing | Editor-only | Editor-only |
 
 The package runs inside the Unity Editor, but it can analyze compatible .snap files captured from the Editor, Play Mode, or a connected Player running on a desktop, mobile device, or supported console.
 
