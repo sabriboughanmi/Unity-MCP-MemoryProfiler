@@ -16,6 +16,31 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
         private static readonly Dictionary<string, SnapshotSession> s_Sessions = new Dictionary<string, SnapshotSession>();
         private static readonly Dictionary<string, LoadOperation> s_Operations = new Dictionary<string, LoadOperation>();
 
+        static SnapshotSessionManager()
+        {
+            VerifyCompatibility();
+        }
+
+        private static void VerifyCompatibility()
+        {
+            try
+            {
+                var asm = typeof(Unity.Profiling.Memory.MemoryProfiler).Assembly;
+                var pInfo = UnityEditor.PackageManager.PackageInfo.FindForAssembly(asm);
+                if (pInfo != null)
+                {
+                    if (!pInfo.version.StartsWith("1.1."))
+                    {
+                        Debug.LogWarning($"[Unity MCP Memory Profiler] The installed version of '{pInfo.name}' is '{pInfo.version}'. This package has only been tested and validated with com.unity.memoryprofiler version 1.1.x (such as 1.1.12). You may experience compatibility issues or compilation errors.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[Unity MCP Memory Profiler] Failed to verify com.unity.memoryprofiler compatibility: {ex.Message}");
+            }
+        }
+
         internal class LoadOperation
         {
             public string Id;
@@ -350,6 +375,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
 
         public static SnapshotSession GetSession(string sessionId)
         {
+            if (string.IsNullOrEmpty(sessionId)) return null;
             s_Sessions.TryGetValue(sessionId, out var session);
             return session;
         }

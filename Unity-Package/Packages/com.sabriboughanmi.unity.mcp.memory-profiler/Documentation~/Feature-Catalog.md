@@ -27,7 +27,7 @@ The package is designed for **AI-assisted memory investigation** through IvanMur
 | Unity version used for development | `6000.3.19f1` |
 | Unity Memory Profiler version | `1.1.12` |
 | Ivan Unity-MCP version | `0.83.0` |
-| Completed implementation stages | 0–13 |
+| Completed implementation stages | 0–15 |
 | Automated tests | 90 passing |
 | Main purpose | Fast AI-driven snapshot inspection and comparison |
 
