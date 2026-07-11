@@ -1,0 +1,31 @@
+{
+  "name": "com.sabriboughanmi.unity.mcp.memory-profiler",
+  "displayName": "Unity MCP Memory Profiler",
+  "author": {
+    "name": "SabriBoughanmi",
+    "url": "https://github.com/SabriBoughanmi"
+  },
+  "keywords": [
+    "AI",
+    "MCP",
+    "MemoryProfiler",
+    "Unity MCP"
+  ],
+  "version": "0.1.0",
+  "unity": "6000.3",
+  "description": "Unity MCP Memory Profiler package for taking and analyzing memory snapshots.",
+  "dependencies": {
+    "com.ivanmurzak.unity.mcp": "0.83.0",
+    "com.unity.memoryprofiler": "1.1.12"
+  },
+  "scopedRegistries": [
+    {
+      "name": "package.openupm.com",
+      "url": "https://package.openupm.com",
+      "scopes": [
+        "extensions.unity",
+        "com.ivanmurzak"
+      ]
+    }
+  ]
+}

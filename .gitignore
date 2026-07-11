@@ -1,0 +1,13 @@
+# Claude
+.claude
+
+# Unity-MCP-MemoryProfiler ignores
+*.snap
+MemoryCaptures/
+TestSnapshots/Private/
+Library/
+Temp/
+Logs/
+Obj/
+.idea/
+.vscode/

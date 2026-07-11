@@ -1,0 +1,23 @@
+{
+  "name": "SabriBoughanmi.UnityMCP.MemoryProfiler.Editor",
+  "references": [
+    "com.IvanMurzak.Unity.MCP.Editor",
+    "com.IvanMurzak.Unity.MCP.Runtime",
+    "Unity.MemoryProfiler.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "ReflectorNet.dll",
+    "McpPlugin.dll",
+    "McpPlugin.Common.dll"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
