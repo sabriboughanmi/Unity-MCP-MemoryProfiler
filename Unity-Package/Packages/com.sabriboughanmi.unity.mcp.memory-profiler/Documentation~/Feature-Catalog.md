@@ -23,12 +23,12 @@ The package is designed for **AI-assisted memory investigation** through IvanMur
 | Item | Current value |
 |---|---|
 | Package | `com.sabriboughanmi.unity.mcp.memory-profiler` |
-| Package version | `0.1.0` |
+| Package version | `0.2.0` |
 | Unity version used for development | `6000.3.19f1` |
 | Unity Memory Profiler version | `1.1.12` |
 | Ivan Unity-MCP version | `0.83.0` |
-| Completed implementation stages | 0–8 |
-| Automated tests | 32 passing |
+| Completed implementation stages | 0–9 |
+| Automated tests | 64 passing |
 | Main purpose | Fast AI-driven snapshot inspection and comparison |
 
 ---
@@ -1115,76 +1115,61 @@ The implementation state reports 10 registered Memory Profiler MCP tools.
 
 # Planned features
 
-## 27. Individual Unity object queries — 🚧
+## 27. Individual Unity object queries — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
-This feature will allow the AI to inspect individual Unity objects stored in a snapshot instead of only grouped object types.
+This feature allows the AI to inspect individual Unity objects stored in a snapshot instead of only grouped object types. Querying is done via the `memoryprofiler-search` tool with the `unityObjects` domain.
 
-Possible returned fields include:
-
-- Stable bridge object ID
-- Object name
-- Unity type
-- Native size
-- Managed wrapper size
-- Graphics size
-- Total size
-- Instance ID
-- Asset path
-- Scene information
-- Persistence state
-- Root information
+Each returned row includes:
+- **NodeId**: Stable bridge session-scoped object ID (`UnityObject:Index`)
+- **Name**: The Unity object's name (falls back to type name if empty)
+- **Size**: The object's native memory size in bytes
+- **Address**: The object's native memory address formatted as a hex string
+- **Assembly**: The C++ native type name
+- **Extra**: The Unity `InstanceId` metadata
 
 </details>
 
 <details>
-<summary><strong>What will it be used for?</strong></summary>
+<summary><strong>What is it used for?</strong></summary>
 
-It will allow questions such as:
-
+It allows questions such as:
 - Which specific textures consume the most memory?
 - Which mesh is unusually large?
-- Which Unity object appeared in the second snapshot?
 - Is this object an asset, scene object, or runtime-created object?
-- Which object should be investigated for retention?
+- What are the instance IDs of the largest materials?
 
 </details>
 
 ---
 
-## 28. Individual managed object queries — 🚧
+## 28. Individual managed object queries — ✅ 🧪
 
 <details>
-<summary><strong>What will it be?</strong></summary>
+<summary><strong>What is it?</strong></summary>
 
-This feature will expose individual managed objects from the crawled managed heap.
+This feature exposes individual managed objects crawled from the GC heap. Querying is done via the `memoryprofiler-search` tool with the `managedObjects` domain.
 
-Depending on available snapshot information, fields may include:
-
-- Managed type
-- Address
-- Object size
-- Array length
-- Selected field information
-- Native Unity-object connection
-- Managed heap section
-- Stable bridge object ID
+Each returned row includes:
+- **NodeId**: Stable bridge session-scoped object ID (`ManagedObject:Index`)
+- **Name**: The fully qualified managed type name
+- **Size**: The object's size on the GC heap in bytes
+- **Address**: The object's GC heap memory address formatted as a hex string
+- **Assembly**: The assembly name containing the type
+- **Extra**: Always `null` (raw field values are deliberately excluded for privacy)
 
 </details>
 
 <details>
-<summary><strong>What will it be used for?</strong></summary>
+<summary><strong>What is it used for?</strong></summary>
 
-It will help investigate:
-
-- Managed memory leaks
-- Large arrays
-- Large collections
-- Unexpected object counts
-- Objects held by static fields
-- Managed wrappers connected to Unity objects
+It helps investigate:
+- Large arrays and collections
+- Unexpected object counts of specific classes
+- General managed heap fragmentation
+- High-level layout of the GC heap
 
 </details>
 
@@ -1193,7 +1178,7 @@ It will help investigate:
 
 Managed heap snapshots can contain application data stored inside object fields.
 
-Queries and exports should remain filtered and bounded to avoid accidentally exposing sensitive data.
+To satisfy privacy requirements, raw managed values, string contents, and field data are strictly excluded from queries. The `Extra` field for all managed objects is always set to `null`.
 
 </details>
 
@@ -1755,8 +1740,8 @@ Exact object-to-object matching requires carefully selected identity rules and m
 | Managed and Unity type aggregation | ✅ Implemented |
 | Snapshot delta | ✅ Implemented |
 | Focused analysis of any native memory label | ✅ Implemented |
-| Individual Unity objects | 🚧 Planned |
-| Individual managed objects | 🚧 Planned |
+| Individual Unity objects | ✅ Implemented |
+| Individual managed objects | ✅ Implemented |
 | References and paths to roots | 🚧 Planned |
 | JSON, Markdown, and CSV export | 🚧 Planned |
 | Snapshot capture | 🚧 Planned |

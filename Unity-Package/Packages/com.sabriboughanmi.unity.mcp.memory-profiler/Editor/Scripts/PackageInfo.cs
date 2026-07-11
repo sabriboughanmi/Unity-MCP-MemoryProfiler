@@ -3,7 +3,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
     // Harmless edit to verify compilation
     public static class PackageInfo
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
         public const string PackageId = "com.sabriboughanmi.unity.mcp.memory-profiler";
         public const string DisplayName = "Unity MCP Memory Profiler";
     }

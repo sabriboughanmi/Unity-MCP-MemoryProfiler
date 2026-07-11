@@ -25,7 +25,9 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             "- `unity-object-types` — aggregated size/count per Unity object type\n" +
             "- `native-root-allocations` — allocation sizes aggregated by root reference\n" +
             "- `native-allocation-sites` — allocation sites index mapped to memory label\n" +
-            "- `native-callstacks` — call stack symbols and stack traces\n\n" +
+            "- `native-callstacks` — call stack symbols and stack traces\n" +
+            "- `unityObjects` — **individual** native Unity objects (Texture2D, Mesh, etc.) with NodeId\n" +
+            "- `managedObjects` — **individual** managed GC heap objects with NodeId\n\n" +
             "## QueryParams\n\n" +
             "- `search`: substring filter (case-insensitive)\n" +
             "- `exactName`: exact match filter\n" +
@@ -38,7 +40,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             "- `labelName`: optional generic filter focusing on allocations/regions/roots/sites for a specific native memory label name\n" +
             "- `labelIndex`: optional generic filter focusing on allocations/regions/roots/sites for a specific native memory label index\n\n" +
             "## Result fields\n\n" +
-            "Name, Size (bytes), Count, Address (hex string), Assembly, Extra")]
+            "NodeId (Kind:Index, populated for unityObjects/managedObjects), Name, Size (bytes), Count, Address (hex string), Assembly, Extra")]
         [Description("Queries a specific memory domain from a loaded snapshot. Returns paginated, sorted, filtered rows.")]
         public QueryResultDto Search(
             string sessionId,
@@ -72,17 +74,19 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
 
             return MainThread.Instance.Run(() => domain switch
             {
-                "summary" => SnapshotQueryEngine.QuerySummary(sessionId, p),
-                "native-memory-labels" => SnapshotQueryEngine.QueryNativeMemoryLabels(sessionId, p),
-                "native-allocations" => SnapshotQueryEngine.QueryNativeAllocations(sessionId, p),
-                "native-types" => SnapshotQueryEngine.QueryNativeTypes(sessionId, p),
-                "native-regions" => SnapshotQueryEngine.QueryNativeRegions(sessionId, p),
-                "managed-types" => SnapshotQueryEngine.QueryManagedTypes(sessionId, p),
-                "unity-object-types" => SnapshotQueryEngine.QueryUnityObjectTypes(sessionId, p),
-                "native-root-allocations" => SnapshotQueryEngine.QueryNativeRootAllocations(sessionId, p),
-                "native-allocation-sites" => SnapshotQueryEngine.QueryNativeAllocationSites(sessionId, p),
-                "native-callstacks" => SnapshotQueryEngine.QueryNativeCallstacks(sessionId, p),
-                _ => throw new ArgumentException($"Unknown domain '{domain}'. Valid domains: summary, native-memory-labels, native-allocations, native-types, native-regions, managed-types, unity-object-types, native-root-allocations, native-allocation-sites, native-callstacks")
+                "summary"                  => SnapshotQueryEngine.QuerySummary(sessionId, p),
+                "native-memory-labels"     => SnapshotQueryEngine.QueryNativeMemoryLabels(sessionId, p),
+                "native-allocations"       => SnapshotQueryEngine.QueryNativeAllocations(sessionId, p),
+                "native-types"             => SnapshotQueryEngine.QueryNativeTypes(sessionId, p),
+                "native-regions"           => SnapshotQueryEngine.QueryNativeRegions(sessionId, p),
+                "managed-types"            => SnapshotQueryEngine.QueryManagedTypes(sessionId, p),
+                "unity-object-types"       => SnapshotQueryEngine.QueryUnityObjectTypes(sessionId, p),
+                "native-root-allocations"  => SnapshotQueryEngine.QueryNativeRootAllocations(sessionId, p),
+                "native-allocation-sites"  => SnapshotQueryEngine.QueryNativeAllocationSites(sessionId, p),
+                "native-callstacks"        => SnapshotQueryEngine.QueryNativeCallstacks(sessionId, p),
+                "unityObjects"             => SnapshotQueryEngine.QueryUnityObjects(sessionId, p),
+                "managedObjects"           => SnapshotQueryEngine.QueryManagedObjects(sessionId, p),
+                _ => throw new ArgumentException($"Unknown domain '{domain}'. Valid domains: summary, native-memory-labels, native-allocations, native-types, native-regions, managed-types, unity-object-types, native-root-allocations, native-allocation-sites, native-callstacks, unityObjects, managedObjects")
             });
         }
     }

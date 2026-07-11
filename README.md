@@ -101,6 +101,8 @@ The `memoryprofiler-search` and `memoryprofiler-diff` tools support the followin
 * `native-root-allocations` — allocation sizes aggregated by root reference
 * `native-allocation-sites` — allocation sites index mapped to memory label
 * `native-callstacks` — call stack symbols and stack traces
+* `unityObjects` — individual native Unity objects (Texture2D, Mesh, Material, etc.) with session-scoped NodeId
+* `managedObjects` — individual managed GC heap objects with session-scoped NodeId
 
 *Note: Some domains (such as allocation-sites and native call stacks) depend on whether they were enabled and captured during snapshot recording.*
 
@@ -138,7 +140,7 @@ Compare between snapshots
 
 | Unity version | EditMode tests | PlayMode | Standalone |
 | --- | ---: | --- | --- |
-| `6000.3.19f1` | 36 passing | Editor-only | Editor-only |
+| `6000.3.19f1` | 64 passing | Editor-only | Editor-only |
 
 The package runs inside the Unity Editor, but it can analyze compatible .snap files captured from the Editor, Play Mode, or a connected Player running on a desktop, mobile device, or supported console.
 

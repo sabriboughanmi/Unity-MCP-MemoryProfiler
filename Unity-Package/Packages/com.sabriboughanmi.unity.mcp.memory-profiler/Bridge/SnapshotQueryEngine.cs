@@ -551,5 +551,104 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
 
             return BuildResult(allRows, p, limit);
         }
+
+        // ──────────────────────────────────────────────────────────────────────
+        // unityObjects – individual native Unity objects (Stage 9)
+        // ──────────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Returns one row per individual native Unity object (e.g. Texture2D, Mesh, Material).
+        /// Each row carries a session-scoped <see cref="MemoryNodeId"/> for use with
+        /// object-details, references, and paths-to-roots in later stages.
+        /// Raw managed payloads and string contents are never included.
+        /// </summary>
+        public static QueryResultDto QueryUnityObjects(string sessionId, QueryParams p)
+        {
+            var cs = GetReadySnapshot(sessionId);
+            var nativeObjects = cs.NativeObjects;
+            var nativeTypes   = cs.NativeTypes;
+            int limit = ClampLimit(p.Limit);
+
+            var allRows = new List<QueryRowDto>((int)Math.Min(nativeObjects.Count, 4096));
+
+            for (long i = 0; i < nativeObjects.Count; i++)
+            {
+                string name     = nativeObjects.ObjectName[i];
+                ulong  size     = nativeObjects.Size[i];
+                ulong  addr     = nativeObjects.NativeObjectAddress[i];
+                int    typeIdx  = nativeObjects.NativeTypeArrayIndex[i];
+                ulong  instanceId = (ulong)nativeObjects.InstanceId[i];
+                string typeName = (typeIdx >= 0 && typeIdx < nativeTypes.Count)
+                    ? nativeTypes.TypeName[typeIdx]
+                    : "<unknown>";
+
+                if (!MatchesFilter(name, p) && !MatchesFilter(typeName, p)) continue;
+                if (!InSizeRange(size, p)) continue;
+
+                allRows.Add(new QueryRowDto
+                {
+                    NodeId   = new MemoryNodeId(MemoryNodeKind.UnityObject, i).ToString(),
+                    Name     = string.IsNullOrEmpty(name) ? $"<{typeName}>" : name,
+                    Size     = size,
+                    Count    = i,   // row index — stable within session
+                    Address  = addr != 0 ? $"0x{addr:X}" : null,
+                    Assembly = typeName,
+                    Extra    = $"InstanceId:{instanceId}"
+                });
+            }
+
+            return BuildResult(allRows, p, limit);
+        }
+
+        // ──────────────────────────────────────────────────────────────────────
+        // managedObjects – individual managed heap objects (Stage 9)
+        // ──────────────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Returns one row per individual managed (GC heap) object crawled by the snapshot.
+        /// Each row carries a session-scoped <see cref="MemoryNodeId"/> for use with
+        /// object-details, references, and paths-to-roots in later stages.
+        /// Raw managed values, string contents, and field data are never included.
+        /// </summary>
+        public static QueryResultDto QueryManagedObjects(string sessionId, QueryParams p)
+        {
+            var cs = GetReadySnapshot(sessionId);
+            var managed     = cs.CrawledData.ManagedObjects;
+            var typeDescs   = cs.TypeDescriptions;
+            int limit = ClampLimit(p.Limit);
+
+            int objectCount = (int)managed.Count;
+            var allRows = new List<QueryRowDto>(Math.Min(objectCount, 4096));
+
+            for (int i = 0; i < objectCount; i++)
+            {
+                var obj      = managed[i];
+                int typeIdx  = obj.ITypeDescription;
+                string typeName = (typeIdx >= 0 && typeIdx < typeDescs.Count)
+                    ? typeDescs.TypeDescriptionName[typeIdx]
+                    : "<unknown>";
+                string asmName = (typeIdx >= 0 && typeIdx < typeDescs.Count)
+                    ? typeDescs.Assembly[typeIdx]
+                    : null;
+                ulong  addr  = obj.PtrObject;
+                ulong  size  = (ulong)obj.Size;
+
+                if (!MatchesFilter(typeName, p)) continue;
+                if (!InSizeRange(size, p)) continue;
+
+                allRows.Add(new QueryRowDto
+                {
+                    NodeId   = new MemoryNodeId(MemoryNodeKind.ManagedObject, i).ToString(),
+                    Name     = typeName,
+                    Size     = size,
+                    Count    = i,   // row index — stable within session
+                    Address  = addr != 0 ? $"0x{addr:X}" : null,
+                    Assembly = asmName,
+                    Extra    = null // raw field data deliberately excluded
+                });
+            }
+
+            return BuildResult(allRows, p, limit);
+        }
     }
 }

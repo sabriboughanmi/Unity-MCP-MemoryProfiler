@@ -38,6 +38,12 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Bridge
     [Serializable]
     public struct QueryRowDto
     {
+        /// <summary>
+        /// Session-scoped memory node identity ("Kind:Index").
+        /// Populated only for unityObjects and managedObjects domains.
+        /// Null for aggregated/structural domains.
+        /// </summary>
+        public string NodeId;
         public string Name;
         public ulong Size;
         public long Count;

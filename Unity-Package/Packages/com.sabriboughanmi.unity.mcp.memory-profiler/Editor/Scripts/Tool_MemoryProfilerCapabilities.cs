@@ -22,6 +22,8 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             "2. `memoryprofiler-advance-open-operation` — call repeatedly until State='Ready', then use SessionId\n" +
             "3. `memoryprofiler-get-snapshot-metadata` / `memoryprofiler-get-basic-summary` — query loaded data\n" +
             "4. `memoryprofiler-search` — search by domain with pagination, sorting, filters\n" +
+            "   - Aggregated domains: summary, native-types, managed-types, unity-object-types, native-regions, native-memory-labels, native-root-allocations, native-allocation-sites, native-callstacks, native-allocations\n" +
+            "   - Individual-object domains (Stage 9): unityObjects, managedObjects (each row has a NodeId)\n" +
             "5. `memoryprofiler-close-snapshot` — always call when done to free memory\n\n" +
             "## Query Domains\n\n" +
             "- `summary` — category totals (Native, Managed, Graphics, Untracked)\n" +
@@ -33,7 +35,9 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             "- `unity-object-types` — size/count aggregated per Unity Object type\n" +
             "- `native-root-allocations` — allocation sizes aggregated by root reference\n" +
             "- `native-allocation-sites` — allocation sites index mapped to memory label\n" +
-            "- `native-callstacks` — call stack symbols and stack traces\n\n" +
+            "- `native-callstacks` — call stack symbols and stack traces\n" +
+            "- `unityObjects` — individual native Unity objects (Texture2D, Mesh, Material…) — each row has NodeId\n" +
+            "- `managedObjects` — individual managed GC heap objects — each row has NodeId\n\n" +
             "## Limits\n\n" +
             "- Max concurrent sessions: 2\n" +
             "- Max rows per query: 500 (default 50)\n" +
@@ -55,7 +59,7 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
             var sessions = SnapshotSessionManager.ListSessions();
             return new CapabilitiesDto
             {
-                PackageVersion = "0.1.0",
+                PackageVersion = "0.2.0",
                 MemoryProfilerPackageVersion = "1.1.12",
                 MaxConcurrentSessions = 2,
                 CurrentSessionCount = sessions.Count,
@@ -72,7 +76,9 @@ namespace SabriBoughanmi.UnityMCP.MemoryProfiler.Editor
                     "unity-object-types",
                     "native-root-allocations",
                     "native-allocation-sites",
-                    "native-callstacks"
+                    "native-callstacks",
+                    "unityObjects",
+                    "managedObjects"
                 },
                 SupportedSortFields = new List<string> { "name", "size", "count", "address" },
                 Tools = new List<string>
