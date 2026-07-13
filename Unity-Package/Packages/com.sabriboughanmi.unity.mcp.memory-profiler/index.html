@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unity MCP Memory Profiler Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0d0f12;
+      --panel-bg: rgba(20, 24, 33, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --primary-color: #10b981; /* Emerald */
+      --secondary-color: #3b82f6; /* Blue */
+      --text-color: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-gradient: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+      --glow-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+      background-attachment: fixed;
+      padding-bottom: 80px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 60px 0 40px 0;
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(13, 15, 18, 0.8);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-badge {
+      background: var(--accent-gradient);
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 24px;
+      color: #fff;
+      box-shadow: var(--glow-shadow);
+    }
+
+    .logo-text h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-color);
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .main-section {
+      margin-top: 40px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panel Styles */
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .panel-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+
+    /* Feature Cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-grid-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .feature-grid-item:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 185, 129, 0.3);
+      box-shadow: var(--glow-shadow);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .feature-grid-item h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .feature-grid-item p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Tool list Styles */
+    .search-bar {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      padding: 12px 16px 12px 40px;
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-item {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tool-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tool-name {
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--primary-color);
+    }
+
+    .tool-badge {
+      font-size: 11px;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--primary-color);
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .tool-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Metadata Table */
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .meta-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .meta-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .meta-table td {
+      padding: 12px 0;
+    }
+
+    .meta-table td:first-child {
+      color: var(--text-muted);
+      font-weight: 500;
+      width: 40%;
+    }
+
+    .meta-table td:last-child {
+      color: #fff;
+      text-align: right;
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Code block styling */
+    code, pre {
+      font-family: 'Fira Code', monospace;
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+      font-size: 13px;
+      color: #38bdf8;
+      margin: 12px 0;
+    }
+
+    /* Info Alerts */
+    .alert {
+      background: rgba(59, 130, 246, 0.05);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .alert-icon {
+      color: var(--secondary-color);
+      font-weight: bold;
+    }
+
+    .alert-body h4 {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .alert-body p {
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-content">
+      <div class="logo-group">
+        <div class="logo-badge">M</div>
+        <div class="logo-text">
+          <h1>Unity MCP Memory Profiler</h1>
+          <p>com.sabriboughanmi.unity.mcp.memory-profiler @ v0.3.0</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'overview')">Overview</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tools')">MCP Tools</button>
+        <button class="tab-btn" onclick="switchTab(event, 'setup')">Installation</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-section">
+    
+    <!-- OVERVIEW TAB -->
+    <div id="overview" class="tab-content active">
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">About the Package</h2>
+            <p style="font-size: 15px; margin-bottom: 16px;">
+              The Unity MCP Memory Profiler adds rich context snapshot analysis directly to your LLM-based coding assistant. Instead of manually parsing huge tables of memory allocations in Unity, ask your AI model to inspect memory consumption, find leaks, compare snapshots, and extract structural profiles.
+            </p>
+            <p style="font-size: 15px;">
+              Built as an editor extension using native memory profiler structures to ensure absolute correctness and high-performance querying on files larger than 5GB.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">Core Capabilities</h2>
+            <div class="feature-grid">
+              <div class="feature-grid-item">
+                <h3>Incremental Load</h3>
+                <p>Loads heavy snapshot files asynchronously on the main thread without freezing the Editor window.</p>
+              </div>
+              <div class="feature-grid-item">
+                <h3>Rich Query Engine</h3>
+                <p>Query category summaries, native memory labels, managed objects, and Unity object references.</p>
+              </div>
+              <div class="feature-grid-item">
+                <h3>Snapshot Comparison</h3>
+                <p>Diff two open sessions or exported profiles, mapping GUIDs and tracking asset renames.</p>
+              </div>
+              <div class="feature-grid-item">
+                <h3>Structured Export</h3>
+                <p>Serialize captures into a compact versioned JSON schema format for historical analysis.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">Package Info</h2>
+            <table class="meta-table">
+              <tr>
+                <td>Package Name</td>
+                <td>com.sabriboughanmi.unity.mcp.memory-profiler</td>
+              </tr>
+              <tr>
+                <td>Version</td>
+                <td>0.3.0</td>
+              </tr>
+              <tr>
+                <td>Unity Version</td>
+                <td>6000.3+ (Unity 6)</td>
+              </tr>
+              <tr>
+                <td>UPM Dependency</td>
+                <td>com.unity.memoryprofiler @ v1.1.12</td>
+              </tr>
+              <tr>
+                <td>MCP Client</td>
+                <td>com.ivanmurzak.unity.mcp</td>
+              </tr>
+              <tr>
+                <td>Max Sessions</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>Max Limit/Call</td>
+                <td>500 rows</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="alert">
+            <div class="alert-icon">ℹ</div>
+            <div class="alert-body">
+              <h4>Auto-Cleanup</h4>
+              <p>Active sessions occupy native memory. Disposing occurs on Domain Reloads, Playmode changes, or calling close-snapshot.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MCP TOOLS TAB -->
+    <div id="tools" class="tab-content">
+      <div class="panel">
+        <h2 class="panel-title">Model Context Protocol (MCP) Tool Reference</h2>
+        
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="toolSearch" class="search-input" placeholder="Search tools or capabilities..." onkeyup="filterTools()">
+        </div>
+
+        <div class="tool-list" id="toolList">
+          
+          <div class="tool-item" data-search="memoryprofiler-capabilities metadata limits error codes">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-capabilities</span>
+              <span class="tool-badge">Metadata</span>
+            </div>
+            <p class="tool-desc">List all available Memory Profiler MCP tools, query domains, limits, and structured error codes.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-begin-open-snapshot asynchronous file read">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-begin-open-snapshot</span>
+              <span class="tool-badge">Lifecycle</span>
+            </div>
+            <p class="tool-desc">Initiate opening a memory snapshot file (.snap) asynchronously, returning an OperationId.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-advance-open-operation incremental process loading">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-advance-open-operation</span>
+              <span class="tool-badge">Lifecycle</span>
+            </div>
+            <p class="tool-desc">Advance the incremental post-processing steps of an active open snapshot operation.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-get-open-operation-status progress state info">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-get-open-operation-status</span>
+              <span class="tool-badge">Lifecycle</span>
+            </div>
+            <p class="tool-desc">Check the current loading state, progress fraction, and error details of an active open operation.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-cancel-open-operation cancel load operation">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-cancel-open-operation</span>
+              <span class="tool-badge">Lifecycle</span>
+            </div>
+            <p class="tool-desc">Cancel an active snapshot load operation and release associated resources immediately.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-list-sessions open active sessions files">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-list-sessions</span>
+              <span class="tool-badge">Metadata</span>
+            </div>
+            <p class="tool-desc">List all active/loaded snapshot session IDs, file paths, and metadata summary.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-get-snapshot-metadata target system description info">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-get-snapshot-metadata</span>
+              <span class="tool-badge">Query</span>
+            </div>
+            <p class="tool-desc">Get system configuration, Unity version, platforms, and memory overview metadata for a loaded snapshot.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-get-basic-summary memory category commit resident sizes">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-get-basic-summary</span>
+              <span class="tool-badge">Query</span>
+            </div>
+            <p class="tool-desc">Get high-level memory category breakdowns (Native, Managed, Graphics, Executable, Stack, Untracked).</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-search domains pages filter sort paginate">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-search</span>
+              <span class="tool-badge">Query</span>
+            </div>
+            <p class="tool-desc">Search memory structures (native-allocations, unityObjects, managedObjects, labels, regions, types) with filters.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-diff compare baseline session profile delta">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-diff</span>
+              <span class="tool-badge">Analysis</span>
+            </div>
+            <p class="tool-desc">Compare two loaded sessions or exported JSON profiles to identify leaks and memory differences.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-object-details node info inspection">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-object-details</span>
+              <span class="tool-badge">Analysis</span>
+            </div>
+            <p class="tool-desc">Get detailed properties, type definition, fields, and description for a specific memory node ID.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-references incoming outgoing connections pages">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-references</span>
+              <span class="tool-badge">Analysis</span>
+            </div>
+            <p class="tool-desc">Get incoming or outgoing object reference connections (one-hop dependencies) for a specific node ID.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-paths-to-roots cycle trace BFS path search">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-paths-to-roots</span>
+              <span class="tool-badge">Analysis</span>
+            </div>
+            <p class="tool-desc">Trace retaining paths back to GC handles or native roots using a bounded cycle-safe BFS traversal.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-export JSON profile files save">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-export</span>
+              <span class="tool-badge">Storage</span>
+            </div>
+            <p class="tool-desc">Export current session contents into a versioned, lightweight JSON memory profile file.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-capture record snapshot API targets">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-capture</span>
+              <span class="tool-badge">Capture</span>
+            </div>
+            <p class="tool-desc">Trigger a new memory snapshot capture asynchronously in the Editor or on a connected player target.</p>
+          </div>
+
+          <div class="tool-item" data-search="memoryprofiler-close-snapshot dispose session free memory">
+            <div class="tool-header">
+              <span class="tool-name">memoryprofiler-close-snapshot</span>
+              <span class="tool-badge">Lifecycle</span>
+            </div>
+            <p class="tool-desc">Dispose a loaded snapshot session immediately to release native memory back to the OS.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- INSTALLATION TAB -->
+    <div id="setup" class="tab-content">
+      <div class="panel">
+        <h2 class="panel-title">How to Install</h2>
+        <p style="margin-bottom: 12px;">Add this package to your project's <code>Packages/manifest.json</code> under <code>dependencies</code>:</p>
+        <pre>"com.sabriboughanmi.unity.mcp.memory-profiler": "file:/Users/sabriboughanmi/Unity Projects/Packages/MemoryProfilder/Unity-MCP-MemoryProfiler/Unity-Package/Packages/com.sabriboughanmi.unity.mcp.memory-profiler"</pre>
+        <p style="margin-top: 16px; margin-bottom: 12px;">Also declare it under <code>testables</code> if you want to run the automated unit tests:</p>
+        <pre>"testables": [
+  "com.sabriboughanmi.unity.mcp.memory-profiler"
+]</pre>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Verifying Connection</h2>
+        <p style="margin-bottom: 12px;">Ensure your Unity-MCP host is active. You can run the capabilities command to confirm registration:</p>
+        <pre>Capabilities check:
+mcp call memoryprofiler-capabilities</pre>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function switchTab(evt, tabId) {
+      const contents = document.getElementsByClassName("tab-content");
+      for (let i = 0; i < contents.length; i++) {
+        contents[i].classList.remove("active");
+      }
+      
+      const buttons = document.getElementsByClassName("tab-btn");
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove("active");
+      }
+      
+      document.getElementById(tabId).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+
+    function filterTools() {
+      const query = document.getElementById("toolSearch").value.toLowerCase();
+      const items = document.getElementsByClassName("tool-item");
+      
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const searchTerms = item.getAttribute("data-search").toLowerCase();
+        
+        if (searchTerms.includes(query)) {
+          item.style.display = "block";
+        } else {
+          item.style.display = "none";
+        }
+      }
+    }
+  </script>
+</body>
+</html>
